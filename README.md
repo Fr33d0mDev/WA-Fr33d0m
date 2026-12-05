@@ -2,19 +2,22 @@
 
 **Package:** `com.fr33d0m.wafreedom`  
 **Version:** `1.0.0`  
-**Target:** Dopamine rootless jailbreak, arm64/arm64e  
+**Platform:** Dopamine rootless jailbreak, arm64/arm64e  
 **License:** MIT
 
-## What this version adds
+WA Fr33d0m is a jailbreak tweak project created to bring WhatsApp compatibility back to devices running iOS 15.5 and below.
 
-- The Fr33d0m first-launch welcome screen.
-- Fr33d0m branding and the supplied artwork.
+## Version 1.0.0
 
-## Compatibility status
+The first Fr33d0m release introduces the project's identity and welcome experience:
 
-Version 1.0.0 does **not** include the WhatsApp compatibility implementation. It does not spoof iOS version or build information and does not hook `UIDevice`, `NSProcessInfo`, `sysctlbyname`, `sysctl`, or WhatsApp's internal checks.
+- A custom Fr33d0m first-launch welcome screen.
+- The approved Syrian flag and supplied Ahmad Al Sharaa artwork.
+- The Fr33d0m celebration message and **Celebrate Fr33d0m** button.
 
-The current package is the welcome-screen release only. WhatsApp compatibility work is separate and must not be described as included until it has been implemented, built, and verified.
+## What's next
+
+Legacy iOS compatibility is the project's main goal. Compatibility support will be introduced in a future release once the implementation is ready.
 
 ## Build
 
@@ -26,10 +29,6 @@ make clean package FINALPACKAGE=1
 
 The resulting Debian package is normally written under `packages/`.
 
-## Assets and welcome screen
-
-The welcome screen is designed to appear on first launch. It uses the approved Fr33d0m title, Syrian flag graphic, supplied Ahmad Al Sharaa composite image, message, and **Celebrate Fr33d0m** button.
-
 ## Project scope
 
-This repository builds the rootless jailbreak `.deb`. The separate IPA/sideloading edition remains a future, separate project.
+This repository builds the rootless jailbreak `.deb`. A separate IPA edition for sideloading users is planned as a future project.
