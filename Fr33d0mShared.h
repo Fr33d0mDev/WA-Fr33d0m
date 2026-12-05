@@ -29,7 +29,14 @@ static inline void fr33d0m_selectSpoofTarget(NSString *machine, NSInteger realMa
     BOOL iPadOS17Cap = fr33d0m_machineMatches(machine, @[], @[@"iPad7,1", @"iPad7,2", @"iPad7,3", @"iPad7,4", @"iPad7,5", @"iPad7,6"]);
     NSString *version = v27, *build = b27;
 
-    if (profile == 1) {
+    // WhatsApp's current minimum-OS gate rejects iOS 15.x. For devices actually
+    // running iOS 15 or earlier, report the requested supported iOS 16.7.16
+    // profile (20H392) instead of selecting an unrelated device-generation
+    // profile such as iOS 27. This applies to both Auto and Safe modes.
+    if (realMajor <= 15) {
+        version = v16;
+        build = b16;
+    } else if (profile == 1) {
         if (realMajor <= 15)      { version = v15; build = b15; }
         else if (realMajor == 16) { version = v16; build = b16; }
         else if (realMajor == 17) { version = iPadOS17Cap ? v17p : v17; build = iPadOS17Cap ? b17p : b17; }
