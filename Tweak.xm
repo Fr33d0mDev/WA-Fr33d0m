@@ -118,9 +118,19 @@ static BOOL gFr33d0mPresenting = NO;
 static UIViewController *Fr33d0mTopController(void) {
     UIApplication *app = [UIApplication sharedApplication];
     UIWindow *keyWindow = nil;
-    for (UIWindow *window in app.windows) {
-        if (window.isKeyWindow) { keyWindow = window; break; }
+
+    for (UIScene *scene in app.connectedScenes) {
+        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+        UIWindowScene *windowScene = (UIWindowScene *)scene;
+        for (UIWindow *window in windowScene.windows) {
+            if (window.isKeyWindow) {
+                keyWindow = window;
+                break;
+            }
+        }
+        if (keyWindow) break;
     }
+
     UIViewController *controller = keyWindow.rootViewController;
     while (controller.presentedViewController) {
         controller = controller.presentedViewController;
