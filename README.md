@@ -2,33 +2,29 @@
 
 **Package:** `com.fr33d0m.wafreedom`  
 **Version:** `1.0.0`  
-**Platform:** Dopamine rootless jailbreak, arm64/arm64e  
-**License:** MIT
+**Platform:** Dopamine rootless jailbreak · arm64/arm64e  
+**Targets:** WhatsApp Messenger and WhatsApp Business
 
-WA Fr33d0m is a jailbreak tweak project created to bring WhatsApp compatibility back to devices running iOS 15.5 and below.
+WA Fr33d0m brings legacy-iOS compatibility support to WhatsApp, with the Fr33d0m welcome experience and project branding.
 
-## Version 1.0.0
+## Included
 
-The first Fr33d0m release introduces the project's identity and welcome experience:
-
-- A custom Fr33d0m first-launch welcome screen.
-- The approved Syrian flag and supplied Ahmad Al Sharaa artwork.
-- The Fr33d0m celebration message and **Celebrate Fr33d0m** button.
-
-## What's next
-
-Legacy iOS compatibility is the project's main goal. Compatibility support will be introduced in a future release once the implementation is ready.
+- Device-aware reported iOS/build compatibility profiles.
+- WhatsApp expiry and unsupported-platform warning handling.
+- Suppression of iOS update warning surfaces.
+- Fr33d0m first-launch welcome screen with the supplied Syrian flag and Ahmad Al Sharaa artwork.
+- Rootless Debian package for Sileo/Zebra.
 
 ## Build
 
-Install Theos and the required iOS SDK/toolchain, then run:
+Requires Theos and an iOS SDK:
 
 ```sh
 make clean package FINALPACKAGE=1
 ```
 
-The resulting Debian package is normally written under `packages/`.
+The package is written to `packages/`.
 
-## Project scope
+## Source notice
 
-This repository builds the rootless jailbreak `.deb`. A separate IPA edition for sideloading users is planned as a future project.
+The compatibility implementation incorporates the MIT-licensed WAImmortal project. Its original MIT copyright and permission notice is retained in `LICENSE`. Fr33d0m branding, package integration, welcome experience, and supplied artwork are project-specific.

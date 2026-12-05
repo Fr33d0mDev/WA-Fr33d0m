@@ -1,7 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
 
-static NSString * const kFr33d0mShownKey = @"com.fr33d0m.wafreedom.welcomeShown.1.0.2";
+static NSString * const kFr33d0mShownKey = @"com.fr33d0m.wafreedom.welcomeShown.1.0.0";
 static BOOL gFr33d0mPresenting = NO;
 
 @interface Fr33d0mWelcomeController : UIViewController
