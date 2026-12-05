@@ -1,0 +1,10 @@
+{
+  "name": "Fr33d0m WA Freedom",
+  "package_id": "com.fr33d0m.wafreedom",
+  "version": "1.0.0",
+  "whatsapp_compatibility_target": "All",
+  "distribution": "Dopamine rootless jailbreak tweak (.deb)",
+  "future_separate_project": "IPA edition for sideloading users",
+  "ipa_project_included": false,
+  "compatibility_engine_status": "not_implemented"
+}
