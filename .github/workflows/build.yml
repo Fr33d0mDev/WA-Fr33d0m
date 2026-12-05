@@ -1,4 +1,4 @@
-name: Build Fr33d0m WA Freedom
+name: Build WA Fr33d0m
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (for example 1.0.0)"
+        description: "Release version (for example 1.0.1)"
         required: true
         type: string
 
@@ -36,7 +36,7 @@ jobs:
       - name: Upload Debian package as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Fr33d0m-WA-Freedom-deb
+          name: WA-Fr33d0m-deb
           path: packages/*.deb
           if-no-files-found: error
 
@@ -46,14 +46,13 @@ jobs:
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
           target_commitish: main
-          name: Fr33d0m WA Freedom ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+          name: WA Fr33d0m ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
           body: |
-            Automated build of Fr33d0m WA Freedom.
+            Experimental WA Fr33d0m compatibility build.
 
-            **Status:** Pre-release. Built successfully, but not yet verified on a device.
             **Package:** Rootless jailbreak Debian package (.deb).
-
-            WhatsApp compatibility restoration is not implemented in this version; this release currently contains the Fr33d0m welcome experience.
+            **Target:** WhatsApp on iOS 15.5 and below.
+            **Status:** Experimental; device validation is still required.
           files: packages/*.deb
           draft: false
           prerelease: true
