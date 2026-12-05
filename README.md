@@ -23,7 +23,3 @@ make clean package FINALPACKAGE=1
 ```
 
 The package is written to `packages/`.
-
-## Source notice
-
-The compatibility implementation incorporates the MIT-licensed WAImmortal project. Its original MIT copyright and permission notice is retained in `LICENSE`. Fr33d0m branding, package integration, welcome experience, and supplied artwork are project-specific.
