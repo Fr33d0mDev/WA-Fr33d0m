@@ -1,5 +1,22 @@
-# WhatsApp compatibility target
+# WhatsApp compatibility
 
-**Requested compatibility target: All WhatsApp versions.**
+## Initial profile — version 1.0.1
 
-This is the project's intended compatibility scope, not a claim that every WhatsApp release has been tested or is currently supported. The current 1.0.0 source contains the welcome-screen implementation only; it does not yet contain the WhatsApp compatibility engine. Compatibility across WhatsApp versions must be implemented and verified before release claims are made.
+The first experimental profile targets WhatsApp running on **iOS 15.5 and below**.
+
+When the real OS version is within that range, the tweak presents the following compatibility identity to the WhatsApp process:
+
+- OS version: `16.7.16`
+- OS build: `20H392`
+
+The implementation uses independent runtime hooks for OS-version/build queries and optional WhatsApp-specific checks. It does not modify the device's installed firmware.
+
+## Test target
+
+The first validation device is an iPhone 12 Pro Max running iOS 15.3.1.
+
+A successful compilation is not proof of compatibility. Device testing must confirm that WhatsApp passes its restriction screen and that core messaging functions continue to work. Until that testing is complete, this profile is experimental and unsupported outside the stated target range.
+
+## Scope
+
+This repository is the rootless jailbreak tweak package. The future IPA/sideloading edition is separate and is not included here.
