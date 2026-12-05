@@ -4,11 +4,11 @@
 #include <unistd.h>
 
 // Settings live in their own preferences domain inside WhatsApp's container
-// (Library/Preferences/com.fr33d0m.fr33d0m.plist) instead of WhatsApp's standardUserDefaults.
-static NSString *const kFr33d0mSuiteName = @"com.fr33d0m.fr33d0m";
+// (Library/Preferences/com.fr33d0m.wafreedom.plist) instead of WhatsApp's standardUserDefaults.
+static NSString *const kFr33d0mSuiteName = @"com.fr33d0m.wafreedom";
 static NSString *const kFr33d0mMigratedKey = @"_migratedFromStandardDefaults";
 // Read-only fallback for very old installs; the WhatsApp sandbox cannot write here.
-#define LEGACY_PREFS_PATH @"/var/jb/var/mobile/Library/Preferences/com.fr33d0m.fr33d0m.plist"
+#define LEGACY_PREFS_PATH @"/var/jb/var/mobile/Library/Preferences/com.fr33d0m.wafreedom.plist"
 
 static NSArray<NSString *> *fr33d0m_settingKeys(void) {
     return @[@"antiViewOnce", @"anonymousStatus", @"manualBlueTicks", @"disableTyping", @"antiRevoke",
