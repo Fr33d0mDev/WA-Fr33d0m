@@ -1,8 +1,8 @@
 Package: com.fr33d0m.wafreedom
-Name: Fr33d0m WA Freedom
+Name: WA Fr33d0m
 Version: 1.0.0
 Architecture: iphoneos-arm
-Description: Fr33d0m WA Freedom welcome screen for WhatsApp.
+Description: Restores WhatsApp compatibility on iOS 15.5 and below by bypassing Meta's post-30 November restrictions.
 Maintainer: Fr33d0m
 Author: Fr33d0m
 Section: Tweaks
