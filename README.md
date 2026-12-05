@@ -9,7 +9,9 @@
 - **Project version:** `1.0.0`
 - **WhatsApp compatibility target:** `All` (intended target; not yet implemented or verified)
 - **Distribution focus:** jailbreak tweak package (`.deb`) for Dopamine/rootless.
-- **Separate future project:** an IPA-based edition for sideloading users will be developed later; it is not part of this repository/package.\n\n## What this rebuild contains
+- **Separate future project:** an IPA-based edition for sideloading users will be developed later; it is not part of this repository/package.
+
+## What this rebuild contains
 
 - Theos rootless tweak project and Debian package metadata.
 - WhatsApp and WhatsApp Business bundle filters.
