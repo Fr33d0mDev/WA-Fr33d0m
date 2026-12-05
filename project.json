@@ -2,6 +2,7 @@
   "name": "WA Fr33d0m",
   "package_id": "com.fr33d0m.wafreedom",
   "version": "1.0.0",
+  "edition": "Full",
   "platform": "Dopamine rootless",
   "architectures": ["arm64", "arm64e"],
   "targets": ["net.whatsapp.WhatsApp", "net.whatsapp.WhatsAppSMB"],
