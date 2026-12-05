@@ -1,8 +1,8 @@
 Package: com.fr33d0m.wafreedom
 Name: WA Fr33d0m
-Version: 1.0.0
+Version: 1.0.1
 Architecture: iphoneos-arm
-Description: WhatsApp compatibility tweak for iOS 15.5 and below, targeting Meta's restrictions introduced after 30 November. Compatibility patch is under development.
+Description: Experimental WhatsApp compatibility layer for iOS 15.5 and below, with the Fr33d0m welcome screen.
 Maintainer: Fr33d0m
 Author: Fr33d0m
 Section: Tweaks
