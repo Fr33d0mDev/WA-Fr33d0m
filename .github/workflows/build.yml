@@ -40,20 +40,26 @@ jobs:
           path: packages/*.deb
           if-no-files-found: error
 
-      - name: Publish GitHub pre-release
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+      - name: Publish WA Fr33d0m 1.0.0 release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-1.0.0]'))
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v1.0.0' }}
           target_commitish: main
-          name: WA Fr33d0m ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+          name: WA Fr33d0m ${{ github.event_name == 'workflow_dispatch' && inputs.version || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '1.0.0' }}
           body: |
-            Experimental WA Fr33d0m compatibility build.
+            WA Fr33d0m 1.0.0 — full edition.
 
-            **Package:** Rootless jailbreak Debian package (.deb).
-            **Target:** WhatsApp on iOS 15.5 and below.
-            **Status:** Experimental; device validation is still required.
+            - Full WhatsApp legacy-iOS compatibility and expiry/update-warning handling.
+            - Device-aware OS/build reporting profiles.
+            - Built-in Fr33d0m settings and privacy features.
+            - Fr33d0m welcome screen with the supplied Syrian flag and Ahmad Al Sharaa artwork.
+
+            **Package:** Dopamine rootless jailbreak .deb
+            **Architectures:** arm64 / arm64e
+            **Targets:** WhatsApp Messenger and WhatsApp Business
           files: packages/*.deb
           draft: false
-          prerelease: true
-          generate_release_notes: true
+          prerelease: false
+          overwrite_files: true
+          generate_release_notes: false
