@@ -1,54 +1,44 @@
-# Fr33d0m WA Freedom
+# WA Fr33d0m
 
 **Package:** `com.fr33d0m.wafreedom`  
-**Version:** `1.0.0`
-**Target:** Dopamine rootless jailbreak, arm64/arm64e, iOS 15+
+**Version:** `1.0.1`  
+**Target:** Dopamine rootless jailbreak, arm64/arm64e, iOS 15.5 and below  
+**License:** MIT
 
-## Version and compatibility target
+## What this version adds
 
-- **Project version:** `1.0.0`
-- **WhatsApp compatibility target:** `All` (intended target; not yet implemented or verified)
-- **Distribution focus:** jailbreak tweak package (`.deb`) for Dopamine/rootless.
-- **Separate future project:** an IPA-based edition for sideloading users will be developed later; it is not part of this repository/package.
+- An original Fr33d0m compatibility layer, written independently for this project.
+- A compatibility profile that reports iOS 16.7.16 (build 20H392) to WhatsApp processes running on iOS 15.5 and below.
+- Runtime coverage for `UIDevice`, `NSProcessInfo`, `sysctlbyname`, and `sysctl` OS-version/build queries.
+- Optional hooks for WhatsApp's OS-version filter, deprecation banner eligibility, and build-expiration checks when those classes/selectors exist.
+- The existing first-launch Fr33d0m welcome screen and supplied artwork.
 
-## What this rebuild contains
+This code does not contain copied WAImmortal source.
 
-- Theos rootless tweak project and Debian package metadata.
-- WhatsApp and WhatsApp Business bundle filters.
-- A first-launch welcome screen with a prominent, standalone Syrian flag graphic (green, white with three red five-point stars, and black), the Fr33d0m title, the exact user-supplied composite image, the requested message, and a dismiss button.
-- A GitHub Actions workflow that can build a `.deb` when the source is pushed to a GitHub repository with Theos available.
+## Important testing status
 
-## Important status — read before installing
+**This is an experimental compatibility build, not a confirmed fix.** The compatibility layer has been added to the source, but it must first compile successfully and then be tested on a device. A successful build alone does not prove that WhatsApp's restriction has been removed.
 
-This is a **source rebuild**, not a completed WhatsApp compatibility tweak. The requested WhatsApp compatibility target is **All versions**, but that target has not been implemented or verified. It currently implements the welcome screen only. It does **not** change WhatsApp's reported iOS version, app version, device identity, server-side eligibility, expiry checks, or Meta restrictions. Do not expect it to restore WhatsApp functionality after a server-side cutoff.
+The first target device is an **iPhone 12 Pro Max running iOS 15.3.1**. The first test should establish whether WhatsApp gets past the Meta restriction screen, then check login, chats, sending and receiving messages, and normal app navigation.
 
-The project has **not been compiled or device-tested** in this environment. A successful GitHub Actions build and on-device testing are still required before treating it as release-ready.
+The current profile is specifically intended for iOS 15.5 and below. It changes the OS version/build identity visible to the WhatsApp process; it does not upgrade iOS or change the device's actual firmware.
 
 ## Build
 
 Install Theos and its iOS SDK/toolchain, then run:
 
 ```sh
-make package FINALPACKAGE=1
+make clean package FINALPACKAGE=1
 ```
 
-The resulting `.deb` is normally written under `packages/`.
+The resulting Debian package is normally written under `packages/`.
 
-## Included images
+## Assets and welcome screen
 
-- `SyrianFlag.png`: standalone 2:1 flag graphic with green, white, and black horizontal bands and three red five-point stars.
-- `AhmadAlSharaa.jpg`: the exact composite image supplied by the project owner.
+The welcome screen appears once on first launch. It retains the approved Fr33d0m title, Syrian flag graphic, supplied Ahmad Al Sharaa composite image, message, and Celebrate Fr33d0m button.
 
-Both assets are installed under `/Library/Application Support/Fr33d0m/` and loaded from the rootless path `/var/jb/Library/Application Support/Fr33d0m/`.
+The artwork is installed under `/Library/Application Support/Fr33d0m/` and loaded from the rootless path `/var/jb/Library/Application Support/Fr33d0m/`.
 
-## First-launch behavior
+## Project scope
 
-The welcome screen is marked as shown when presented, so it will not appear on every subsequent launch. Removing and reinstalling the package does not necessarily reset the preference unless the app's preferences are also cleared.
-
-## Image
-
-The image in this source package is the exact composite image uploaded by the project owner. The project does not assert ownership or a redistribution licence for the depicted photograph. Confirm that you have permission to redistribute it before publishing the package publicly.
-
-## Repository
-
-A GitHub source repository may be used for development; no Sileo repository is included. The separate IPA/sideloading project is planned for later and is not included here.
+This repository builds the rootless jailbreak `.deb`. The separate IPA/sideloading edition remains a future, separate project.
