@@ -5,7 +5,7 @@
 **Platform:** Dopamine rootless jailbreak · arm64/arm64e  
 **Targets:** WhatsApp Messenger and WhatsApp Business
 
-WA Fr33d0m brings legacy-iOS compatibility support to WhatsApp, with the Fr33d0m welcome experience and project branding.
+WA Fr33d0m brings legacy-iOS compatibility support to WhatsApp.
 
 ## Included
 
