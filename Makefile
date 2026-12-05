@@ -5,10 +5,9 @@ THEOS_PACKAGE_SCHEME = rootless
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = Fr33d0mWAFreedom
-Fr33d0mWAFreedom_FILES = Tweak.xm
+Fr33d0mWAFreedom_FILES = Tweak.xm Compatibility.xm
 Fr33d0mWAFreedom_CFLAGS = -fobjc-arc
-Fr33d0mWAFreedom_FRAMEWORKS = UIKit
-Fr33d0mWAFreedom_EXTRA_FRAMEWORKS =
+Fr33d0mWAFreedom_FRAMEWORKS = UIKit Foundation
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 
