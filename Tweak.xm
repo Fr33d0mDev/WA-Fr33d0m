@@ -1,7 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
 
-static NSString * const kFr33d0mShownKey = @"com.fr33d0m.wafreedom.welcomeShown";
+static NSString * const kFr33d0mShownKey = @"com.fr33d0m.wafreedom.welcomeShown.1.0.2";
 static BOOL gFr33d0mPresenting = NO;
 
 @interface Fr33d0mWelcomeController : UIViewController
@@ -147,12 +147,13 @@ static void Fr33d0mShowWelcome(void) {
     if (!top || top.view.window == nil) return;
 
     gFr33d0mPresenting = YES;
-    [defaults setBool:YES forKey:kFr33d0mShownKey];
-
     Fr33d0mWelcomeController *welcome = [[Fr33d0mWelcomeController alloc] init];
     welcome.modalPresentationStyle = UIModalPresentationOverFullScreen;
     welcome.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
-    [top presentViewController:welcome animated:YES completion:nil];
+    [top presentViewController:welcome animated:YES completion:^{
+        [defaults setBool:YES forKey:kFr33d0mShownKey];
+        [defaults synchronize];
+    }];
 }
 
 %ctor {
