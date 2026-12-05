@@ -12,7 +12,6 @@ WA Fr33d0m brings legacy-iOS compatibility support to WhatsApp, with the Fr33d0m
 - Device-aware reported iOS/build compatibility profiles.
 - WhatsApp expiry and unsupported-platform warning handling.
 - Suppression of iOS update warning surfaces.
-- Fr33d0m first-launch welcome screen with the supplied Syrian flag and Ahmad Al Sharaa artwork.
 - Rootless Debian package for Sileo/Zebra.
 
 ## Build
