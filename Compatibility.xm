@@ -1,258 +1,171 @@
 #import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
-#import <objc/runtime.h>
 #import <sys/sysctl.h>
 #import <substrate.h>
 #import <errno.h>
 #import <string.h>
 
-// Fr33d0m compatibility layer.
-// The implementation is original and uses public system APIs plus runtime hooks.
+// Fr33d0m device-aware compatibility profile.
+// Only kern.osversion is virtualized. UIKit/Foundation version APIs and
+// WhatsApp internals are deliberately left untouched.
 
-static NSString * const kFr33d0mTargetVersion = @"16.7.16";
-static NSString * const kFr33d0mTargetBuild = @"20H392";
 static BOOL gFr33d0mSpoofEnabled = NO;
+static NSString *gFr33d0mTargetBuild = nil;
 
-static int (*gOriginalSysctlByName)(const char *, void *, size_t *, void *, size_t) = NULL;
-static int (*gOriginalSysctl)(int *, u_int, void *, size_t *, void *, size_t) = NULL;
+static int (*gFr33d0mOriginalSysctlByName)(const char *, void *, size_t *, void *, size_t) = NULL;
+static int (*gFr33d0mOriginalSysctl)(int *, u_int, void *, size_t *, void *, size_t) = NULL;
+
 static int gFr33d0mBuildMIB[CTL_MAXNAME];
 static size_t gFr33d0mBuildMIBLength = 0;
-static int gFr33d0mProductVersionMIB[CTL_MAXNAME];
-static size_t gFr33d0mProductVersionMIBLength = 0;
 
-static NSString *gFr33d0mRealVersion = nil;
-static NSString *gFr33d0mRealBuild = nil;
-
-static BOOL Fr33d0mVersionIsAtMost155(NSOperatingSystemVersion v) {
-    if (v.majorVersion < 15) return YES;
-    if (v.majorVersion > 15) return NO;
-    return v.minorVersion <= 5;
+static BOOL Fr33d0mIsSupportedOS(NSOperatingSystemVersion version) {
+    if (version.majorVersion < 15) return YES;
+    if (version.majorVersion > 15) return NO;
+    return version.minorVersion <= 5;
 }
 
-static int Fr33d0mCopySysctlString(const char *value, void *oldp, size_t *oldlenp) {
-    if (!oldlenp) {
+static BOOL Fr33d0mReadSysctlString(const char *key, char *buffer, size_t capacity) {
+    if (!key || !buffer || capacity == 0) return NO;
+    size_t length = capacity;
+    if (sysctlbyname(key, buffer, &length, NULL, 0) != 0) return NO;
+    buffer[capacity - 1] = '\0';
+    return buffer[0] != '\0';
+}
+
+static BOOL Fr33d0mSelectProfile(NSString *machine, NSString **build) {
+    if (!machine.length || !build) return NO;
+
+    // Legacy devices use the latest maintenance build available to their family.
+    if ([machine hasPrefix:@"iPhone8,"] ||
+        [machine hasPrefix:@"iPhone9,"] ||
+        [machine hasPrefix:@"iPod9,"] ||
+        [machine hasPrefix:@"iPad5,"]) {
+        *build = @"19H422"; // iOS 15.8.8
+        return YES;
+    }
+
+    if ([machine hasPrefix:@"iPhone10,"]) {
+        *build = @"20H392"; // iOS 16.7.16
+        return YES;
+    }
+
+    if ([machine hasPrefix:@"iPhone11,"] ||
+        [machine isEqualToString:@"iPad7,11"] ||
+        [machine isEqualToString:@"iPad7,12"]) {
+        *build = @"22H390"; // iOS 18.7.12
+        return YES;
+    }
+
+    // iPhone 12 and newer families, including iPhone13,4.
+    for (NSInteger family = 12; family <= 19; family++) {
+        NSString *prefix = [NSString stringWithFormat:@"iPhone%ld,", (long)family];
+        if ([machine hasPrefix:prefix]) {
+            *build = @"24B156"; // device-family profile used by the compatibility map
+            return YES;
+        }
+    }
+
+    if ([machine hasPrefix:@"iPad8,"]) {
+        *build = @"24B156";
+        return YES;
+    }
+    for (NSInteger family = 11; family <= 16; family++) {
+        NSString *prefix = [NSString stringWithFormat:@"iPad%ld,", (long)family];
+        if ([machine hasPrefix:prefix]) {
+            *build = @"24B156";
+            return YES;
+        }
+    }
+
+    return NO;
+}
+
+static int Fr33d0mCopyBuild(const char *build, void *oldp, size_t *oldlenp) {
+    if (!build || !oldlenp) {
         errno = EFAULT;
         return -1;
     }
 
-    size_t required = strlen(value) + 1;
+    size_t required = strlen(build) + 1;
     if (!oldp) {
         *oldlenp = required;
         return 0;
     }
 
-    size_t available = *oldlenp;
-    size_t copied = available < required ? available : required;
-    memcpy(oldp, value, copied);
-    *oldlenp = copied;
-
-    if (copied < required) {
+    if (*oldlenp < required) {
+        *oldlenp = required;
         errno = ENOMEM;
         return -1;
     }
+
+    memcpy(oldp, build, required);
+    *oldlenp = required;
     return 0;
 }
 
 static int Fr33d0mSysctlByName(const char *name, void *oldp, size_t *oldlenp,
                                void *newp, size_t newlen) {
-    if (gFr33d0mSpoofEnabled && name && !newp && newlen == 0) {
-        if (strcmp(name, "kern.osversion") == 0)
-            return Fr33d0mCopySysctlString(kFr33d0mTargetBuild.UTF8String, oldp, oldlenp);
-        if (strcmp(name, "kern.osproductversion") == 0)
-            return Fr33d0mCopySysctlString(kFr33d0mTargetVersion.UTF8String, oldp, oldlenp);
+    if (gFr33d0mSpoofEnabled && name &&
+        strcmp(name, "kern.osversion") == 0 && !newp && newlen == 0) {
+        return Fr33d0mCopyBuild(gFr33d0mTargetBuild.UTF8String, oldp, oldlenp);
     }
 
-    return gOriginalSysctlByName
-        ? gOriginalSysctlByName(name, oldp, oldlenp, newp, newlen)
-        : sysctlbyname(name, oldp, oldlenp, newp, newlen);
+    if (gFr33d0mOriginalSysctlByName)
+        return gFr33d0mOriginalSysctlByName(name, oldp, oldlenp, newp, newlen);
+
+    errno = ENOSYS;
+    return -1;
 }
 
 static int Fr33d0mSysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp,
                          void *newp, size_t newlen) {
-    if (gFr33d0mSpoofEnabled && name && !newp && newlen == 0) {
-        if (gFr33d0mBuildMIBLength &&
-            namelen == gFr33d0mBuildMIBLength &&
-            memcmp(name, gFr33d0mBuildMIB, namelen * sizeof(int)) == 0) {
-            return Fr33d0mCopySysctlString(kFr33d0mTargetBuild.UTF8String, oldp, oldlenp);
-        }
-
-        if (gFr33d0mProductVersionMIBLength &&
-            namelen == gFr33d0mProductVersionMIBLength &&
-            memcmp(name, gFr33d0mProductVersionMIB, namelen * sizeof(int)) == 0) {
-            return Fr33d0mCopySysctlString(kFr33d0mTargetVersion.UTF8String, oldp, oldlenp);
-        }
+    if (gFr33d0mSpoofEnabled && name && !newp && newlen == 0 &&
+        gFr33d0mBuildMIBLength == namelen &&
+        memcmp(name, gFr33d0mBuildMIB, namelen * sizeof(int)) == 0) {
+        return Fr33d0mCopyBuild(gFr33d0mTargetBuild.UTF8String, oldp, oldlenp);
     }
 
-    return gOriginalSysctl
-        ? gOriginalSysctl(name, namelen, oldp, oldlenp, newp, newlen)
-        : sysctl(name, namelen, oldp, oldlenp, newp, newlen);
-}
+    if (gFr33d0mOriginalSysctl)
+        return gFr33d0mOriginalSysctl(name, namelen, oldp, oldlenp, newp, newlen);
 
-static NSString *(*gOriginalDeviceSystemVersion)(id, SEL);
-static NSOperatingSystemVersion (*gOriginalProcessInfoVersion)(id, SEL);
-static NSString *(*gOriginalProcessInfoVersionString)(id, SEL);
-
-static NSString *Fr33d0mDeviceSystemVersion(id self, SEL cmd) {
-    if (gFr33d0mSpoofEnabled) return kFr33d0mTargetVersion;
-    return gOriginalDeviceSystemVersion ? gOriginalDeviceSystemVersion(self, cmd) : @"";
-}
-
-static NSOperatingSystemVersion Fr33d0mProcessInfoVersion(id self, SEL cmd) {
-    if (gFr33d0mSpoofEnabled) {
-        return (NSOperatingSystemVersion){16, 7, 16};
-    }
-    return gOriginalProcessInfoVersion
-        ? gOriginalProcessInfoVersion(self, cmd)
-        : (NSOperatingSystemVersion){0, 0, 0};
-}
-
-static NSString *Fr33d0mProcessInfoVersionString(id self, SEL cmd) {
-    if (gFr33d0mSpoofEnabled)
-        return [NSString stringWithFormat:@"Version %@ (Build %@)",
-                kFr33d0mTargetVersion, kFr33d0mTargetBuild];
-    return gOriginalProcessInfoVersionString
-        ? gOriginalProcessInfoVersionString(self, cmd)
-        : @"";
-}
-
-static void Fr33d0mHookMethod(Class cls, SEL selector, IMP replacement, IMP *original) {
-    if (!cls) return;
-    Method method = class_getInstanceMethod(cls, selector);
-    if (!method) return;
-    MSHookMessageEx(cls, selector, replacement, original);
-}
-
-// WhatsApp-specific checks are optional: hooks are installed only when a matching
-// class and selector exist in the running WhatsApp build.
-static BOOL (*gOriginalOSVersionFilter)(id, SEL, NSString *, NSString *);
-static BOOL Fr33d0mOSVersionFilter(id self, SEL cmd, NSString *minimum, NSString *current) {
-    if (gFr33d0mSpoofEnabled)
-        return gOriginalOSVersionFilter
-            ? gOriginalOSVersionFilter(self, cmd, minimum, kFr33d0mTargetVersion)
-            : NO;
-    return gOriginalOSVersionFilter
-        ? gOriginalOSVersionFilter(self, cmd, minimum, current)
-        : NO;
-}
-
-static BOOL (*gOriginalBuildExpired)(id, SEL);
-static BOOL Fr33d0mBuildNotExpired(id self, SEL cmd) {
-    if (gFr33d0mSpoofEnabled) return NO;
-    return gOriginalBuildExpired ? gOriginalBuildExpired(self, cmd) : NO;
-}
-
-static void (*gOriginalExpireBuild)(id, SEL);
-static void Fr33d0mIgnoreExpireBuild(id self, SEL cmd) {
-    if (!gFr33d0mSpoofEnabled && gOriginalExpireBuild)
-        gOriginalExpireBuild(self, cmd);
-}
-
-static void (*gOriginalSetBuildExpiredByServer)(id, SEL);
-static void Fr33d0mIgnoreServerBuildExpiry(id self, SEL cmd) {
-    if (!gFr33d0mSpoofEnabled && gOriginalSetBuildExpiredByServer)
-        gOriginalSetBuildExpiredByServer(self, cmd);
-}
-
-static BOOL (*gOriginalDeprecationEligible)(id, SEL);
-static BOOL Fr33d0mDeprecationNotEligible(id self, SEL cmd) {
-    if (gFr33d0mSpoofEnabled) return NO;
-    return gOriginalDeprecationEligible
-        ? gOriginalDeprecationEligible(self, cmd)
-        : NO;
-}
-
-static NSString *(*gOriginalEventOSBuild)(id, SEL);
-static NSString *Fr33d0mEventOSBuild(id self, SEL cmd) {
-    if (gFr33d0mSpoofEnabled) return kFr33d0mTargetBuild;
-    return gOriginalEventOSBuild ? gOriginalEventOSBuild(self, cmd) : nil;
-}
-
-static void (*gOriginalSetEventOSBuild)(id, SEL, NSString *);
-static void Fr33d0mSetEventOSBuild(id self, SEL cmd, NSString *build) {
-    if (gOriginalSetEventOSBuild)
-        gOriginalSetEventOSBuild(self, cmd,
-            gFr33d0mSpoofEnabled ? kFr33d0mTargetBuild : build);
+    errno = ENOSYS;
+    return -1;
 }
 
 __attribute__((constructor))
 static void Fr33d0mInstallCompatibility(void) {
     @autoreleasepool {
-        NSBundle *bundle = [NSBundle mainBundle];
-        NSString *bundleID = bundle.bundleIdentifier;
+        NSString *bundleID = NSBundle.mainBundle.bundleIdentifier;
         if (![bundleID isEqualToString:@"net.whatsapp.WhatsApp"] &&
             ![bundleID isEqualToString:@"net.whatsapp.WhatsAppSMB"]) {
             return;
         }
 
-        NSProcessInfo *processInfo = [NSProcessInfo processInfo];
-        NSOperatingSystemVersion realVersion = processInfo.operatingSystemVersion;
-        gFr33d0mRealVersion = [NSString stringWithFormat:@"%ld.%ld.%ld",
-            (long)realVersion.majorVersion, (long)realVersion.minorVersion,
-            (long)realVersion.patchVersion];
+        NSOperatingSystemVersion realVersion = NSProcessInfo.processInfo.operatingSystemVersion;
+        if (!Fr33d0mIsSupportedOS(realVersion)) return;
 
-        char buildBuffer[64] = {0};
-        size_t buildLength = sizeof(buildBuffer);
-        if (sysctlbyname("kern.osversion", buildBuffer, &buildLength, NULL, 0) == 0)
-            gFr33d0mRealBuild = [NSString stringWithUTF8String:buildBuffer];
+        char machineBuffer[128] = {0};
+        if (!Fr33d0mReadSysctlString("hw.machine", machineBuffer, sizeof(machineBuffer)))
+            return;
 
-        // Initial compatibility profile: iOS 15.5 and earlier report the final
-        // iOS 16 maintenance release supported by this device family.
-        if (!Fr33d0mVersionIsAtMost155(realVersion)) return;
-
-        gFr33d0mSpoofEnabled = YES;
+        NSString *machine = [NSString stringWithUTF8String:machineBuffer];
+        NSString *targetBuild = nil;
+        if (!Fr33d0mSelectProfile(machine, &targetBuild)) return;
 
         size_t mibLength = CTL_MAXNAME;
-        if (sysctlnametomib("kern.osversion", gFr33d0mBuildMIB, &mibLength) == 0)
-            gFr33d0mBuildMIBLength = mibLength;
+        if (sysctlnametomib("kern.osversion", gFr33d0mBuildMIB, &mibLength) != 0)
+            return;
 
-        mibLength = CTL_MAXNAME;
-        if (sysctlnametomib("kern.osproductversion", gFr33d0mProductVersionMIB, &mibLength) == 0)
-            gFr33d0mProductVersionMIBLength = mibLength;
+        gFr33d0mBuildMIBLength = mibLength;
+        gFr33d0mTargetBuild = [targetBuild copy];
 
+        // Install only the two public sysctl entry points used to read the
+        // kernel build string. No class/method hooks and no OS-version spoofing.
         MSHookFunction((void *)sysctlbyname, (void *)Fr33d0mSysctlByName,
-                       (void **)&gOriginalSysctlByName);
+                       (void **)&gFr33d0mOriginalSysctlByName);
         MSHookFunction((void *)sysctl, (void *)Fr33d0mSysctl,
-                       (void **)&gOriginalSysctl);
+                       (void **)&gFr33d0mOriginalSysctl);
 
-        Fr33d0mHookMethod([UIDevice class], @selector(systemVersion),
-                          (IMP)Fr33d0mDeviceSystemVersion,
-                          (IMP *)&gOriginalDeviceSystemVersion);
-        Fr33d0mHookMethod([NSProcessInfo class], @selector(operatingSystemVersion),
-                          (IMP)Fr33d0mProcessInfoVersion,
-                          (IMP *)&gOriginalProcessInfoVersion);
-        Fr33d0mHookMethod([NSProcessInfo class], @selector(operatingSystemVersionString),
-                          (IMP)Fr33d0mProcessInfoVersionString,
-                          (IMP *)&gOriginalProcessInfoVersionString);
-
-        Class filterClass = objc_getClass("QPWhatsAppOSVersionFilter");
-        Fr33d0mHookMethod(filterClass,
-            @selector(version:isSmallerThanOrEqualTo:),
-            (IMP)Fr33d0mOSVersionFilter, (IMP *)&gOriginalOSVersionFilter);
-
-        Class rootClass = objc_getClass("WARootViewController");
-        Fr33d0mHookMethod(rootClass, @selector(isBuildExpired),
-            (IMP)Fr33d0mBuildNotExpired, (IMP *)&gOriginalBuildExpired);
-        Fr33d0mHookMethod(rootClass, @selector(expireBuild),
-            (IMP)Fr33d0mIgnoreExpireBuild, (IMP *)&gOriginalExpireBuild);
-
-        Class appDelegateClass = objc_getClass("WhatsAppAppDelegate");
-        Fr33d0mHookMethod(appDelegateClass, @selector(isBuildExpired),
-            (IMP)Fr33d0mBuildNotExpired, (IMP *)&gOriginalBuildExpired);
-
-        Class initializationClass = objc_getClass("WARootViewControllerInitializationManager");
-        Fr33d0mHookMethod(initializationClass, @selector(isBuildExpired),
-            (IMP)Fr33d0mBuildNotExpired, (IMP *)&gOriginalBuildExpired);
-        Fr33d0mHookMethod(initializationClass, @selector(setBuildExpiredByServer),
-            (IMP)Fr33d0mIgnoreServerBuildExpiry, (IMP *)&gOriginalSetBuildExpiredByServer);
-
-        Class deprecationClass = objc_getClass("WADeprecationBanner");
-        Fr33d0mHookMethod(deprecationClass, @selector(isEligible),
-            (IMP)Fr33d0mDeprecationNotEligible, (IMP *)&gOriginalDeprecationEligible);
-
-        Class eventClass = objc_getClass("WamEventDaily");
-        Fr33d0mHookMethod(eventClass, @selector(os_build_number),
-            (IMP)Fr33d0mEventOSBuild, (IMP *)&gOriginalEventOSBuild);
-        Fr33d0mHookMethod(eventClass, @selector(setOs_build_number:),
-            (IMP)Fr33d0mSetEventOSBuild, (IMP *)&gOriginalSetEventOSBuild);
+        if (gFr33d0mOriginalSysctlByName || gFr33d0mOriginalSysctl)
+            gFr33d0mSpoofEnabled = YES;
     }
 }
