@@ -7,3 +7,5 @@ Maintainer: Fr33d0m
 Author: Fr33d0m
 Section: Tweaks
 Depends: ellekit
+Conflicts: com.turkbro.waimmortal, com.turkbro.waimmortal.lite
+Replaces: com.turkbro.waimmortal, com.turkbro.waimmortal.lite
