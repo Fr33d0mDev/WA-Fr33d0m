@@ -1,7 +1,7 @@
 # WA Fr33d0m
 
 **Package:** `com.fr33d0m.wafreedom`  
-**Version:** `1.0.1`  
+**Version:** `1.0.0`  
 **Target:** Dopamine rootless jailbreak, arm64/arm64e, iOS 15.5 and below  
 **License:** MIT
 
