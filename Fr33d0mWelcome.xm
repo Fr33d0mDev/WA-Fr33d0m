@@ -62,7 +62,7 @@ static BOOL gFr33d0mPresenting = NO;
 
     _messageLabel = [[UILabel alloc] init];
     _messageLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    _messageLabel.text = @"Since Syria is Free, Syria is celebrating the memory of its Fr33d0m on 8th of Dec each year by making Whatsapp Free too from Meta Restrictions after 30th Nov! This celebration popup will appear during December 2026 only.";
+    _messageLabel.text = @"Since Syria is Free, we celebrate the memory of its Fr33d0m every 8 December by making WhatsApp free from Meta's restrictions introduced after 30 November.\n\nWA Fr33d0m helps keep WhatsApp and WhatsApp Business working on devices running iOS 15.5 and earlier.\n\nThis celebration popup will appear during December 2026 only.";
     _messageLabel.textColor = [UIColor colorWithWhite:0.94 alpha:1.0];
     _messageLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
     _messageLabel.textAlignment = NSTextAlignmentCenter;
