@@ -1,8 +1,10 @@
 # WA Fr33d0m
 
-**Package:** `com.fr33d0m.wafreedom`\
-**Version:** `1.0.0`\
-**Platform:** Dopamine rootless jailbreak · arm64/arm64e\
+![WA Fr33d0m](assets/WA-Fr33d0m-README-Banner.png)
+
+**Package:** `com.fr33d0m.wafreedom`  
+**Version:** `1.0.0`  
+**Platform:** Dopamine rootless jailbreak · arm64/arm64e  
 **Targets:** WhatsApp Messenger and WhatsApp Business
 
 Released in celebration of the second anniversary of Syria’s liberation on 8 December 2024, **Fr33d0m** brings the spirit of freedom to WhatsApp and WhatsApp Business by overcoming Meta’s restrictions affecting devices running iOS 15.5 and earlier, effective 30 November.
