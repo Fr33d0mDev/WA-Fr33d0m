@@ -1,0 +1,9 @@
+Package: com.fr33d0m.wafreedom
+Name: WA Fr33d0m
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: WhatsApp compatibility and legacy iOS support for Dopamine rootless jailbreaks.
+Maintainer: Fr33d0m
+Author: Fr33d0m
+Section: Tweaks
+Depends: ellekit

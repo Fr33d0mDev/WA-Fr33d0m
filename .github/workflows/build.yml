@@ -1,0 +1,36 @@
+name: Build WA Fr33d0m
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Theos
+        uses: Randomblock1/theos-action@v1
+        with:
+          theos-src: https://github.com/theos/theos
+          theos-sdks: https://github.com/theos/sdks
+          theos-sdks-branch: master
+
+      - name: Build rootless Debian package
+        run: make clean package FINALPACKAGE=1
+
+      - name: Upload Debian package as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WA-Fr33d0m-deb
+          path: packages/*.deb
+          if-no-files-found: error
