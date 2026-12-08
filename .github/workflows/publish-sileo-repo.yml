@@ -1,0 +1,96 @@
+name: Publish signed Sileo repository
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing GitHub release tag to publish
+        required: true
+        default: v1.0.0
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wa-fr33d0m-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install APT repository tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev gnupg
+
+      - name: Download release package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name || inputs.release_tag }}"
+          mkdir -p repo/pool repo/assets
+          cp assets/WA-Fr33d0m-Logo.png repo/assets/WA-Fr33d0m-Logo.png
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir repo/pool
+          count="$(find repo/pool -maxdepth 1 -type f -name '*.deb' | wc -l)"
+          test "$count" -eq 1 || { echo "Expected exactly one Debian package, found $count"; exit 1; }
+          dpkg-deb -f repo/pool/*.deb Package Version Architecture
+
+      - name: Generate APT indexes and signed metadata
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          test -n "$APT_GPG_PRIVATE_KEY" || { echo "Missing APT_GPG_PRIVATE_KEY repository secret"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/gnupg"
+          chmod 700 "$RUNNER_TEMP/gnupg"
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_ID="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="sec" {print $5; exit}')"
+          test -n "$KEY_ID" || { echo "No private signing key was imported"; exit 1; }
+
+          cd repo
+          dpkg-scanpackages --multiversion --arch iphoneos-arm64 pool /dev/null > Packages
+          gzip -9c Packages > Packages.gz
+
+          rm -f Release Release.gpg InRelease
+          apt-ftparchive release . > "$RUNNER_TEMP/release-checksums"
+          {
+            cat <<'EOF'
+          Origin: Fr33d0m
+          Label: WA Fr33d0m
+          Suite: ./
+          Codename: ./
+          Architectures: iphoneos-arm64
+          Description: Official signed APT repository for WA Fr33d0m
+          EOF
+            cat "$RUNNER_TEMP/release-checksums"
+          } > Release
+
+          gpg --batch --yes --local-user "$KEY_ID" --clearsign --output InRelease Release
+          gpg --batch --yes --local-user "$KEY_ID" --armor --detach-sign --output Release.gpg Release
+          gpg --batch --export "$KEY_ID" > wa-fr33d0m-archive-keyring.gpg
+          gpg --batch --armor --export "$KEY_ID" > wa-fr33d0m-archive-key.asc
+          touch .nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: repo
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
