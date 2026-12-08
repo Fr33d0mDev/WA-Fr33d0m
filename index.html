@@ -3,35 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#183d2b">
-  <title>WA Fr33d0m Repository</title>
+  <meta name="theme-color" content="#101510">
+  <meta name="description" content="Official WA Fr33d0m Sileo repository for WhatsApp on supported legacy iOS devices.">
+  <title>WA Fr33d0m — Official Repository</title>
+  <link rel="icon" href="assets/WA-Fr33d0m-Logo.png">
   <style>
-    :root { color-scheme: dark; --green: #2f9b57; --white: #f4f6f3; --muted: #b7c5bb; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 28px 18px; background: radial-gradient(ellipse at top, #244d35 0, #101813 58%); color: var(--white); font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; }
-    main { width: min(100%, 680px); padding: 34px; border: 1px solid #49634f; border-radius: 22px; background: #111b15eF; box-shadow: 0 24px 80px #0008; text-align: center; }
-    img { width: min(190px, 55%); height: auto; margin: 0 auto 16px; }
-    h1 { margin: 8px 0; font-size: clamp(2rem, 7vw, 3rem); letter-spacing: -.04em; }
-    p { color: var(--muted); }
-    .button { display: inline-block; margin: 18px 0 8px; padding: 13px 24px; border-radius: 999px; background: var(--green); color: white; text-decoration: none; font-weight: 750; }
-    .url { overflow-wrap: anywhere; padding: 13px; border: 1px solid #405448; border-radius: 10px; background: #0a100c; color: #d7e8da; }
-    .small { font-size: .9rem; }
-    a { color: #8cdda5; }
+    :root { color-scheme: dark; --green:#278044; --white:#f4f7f3; --muted:#b6c1b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:42px 18px; background:radial-gradient(circle at top,#1d3322 0,#101510 48%,#080b09 100%); color:var(--white); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100%,720px); margin:0 auto; text-align:center; }
+    .logo { width:132px; height:132px; object-fit:contain; margin:8px auto 18px; }
+    h1 { margin:0; font-size:clamp(2rem,7vw,3.2rem); letter-spacing:-.04em; }
+    .tagline { color:#c6d3c7; margin:8px 0 28px; }
+    .panel { margin:18px 0; padding:26px; text-align:left; border:1px solid #35483a; border-radius:20px; background:rgba(20,29,22,.9); box-shadow:0 18px 60px rgba(0,0,0,.24); }
+    .panel h2 { margin:0 0 10px; font-size:1.2rem; }
+    .url { display:block; overflow-wrap:anywhere; padding:14px; border-radius:10px; background:#090e0a; color:#d7f0d9; font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .button { display:inline-block; margin-top:16px; padding:12px 22px; border-radius:999px; background:var(--green); color:white; text-decoration:none; font-weight:750; }
+    a { color:#a9e3b4; }
+    .muted { color:var(--muted); font-size:.94rem; }
+    footer { margin-top:28px; color:#89978c; font-size:.85rem; }
   </style>
 </head>
 <body>
   <main>
-    <img src="assets/WA-Fr33d0m-Logo.png" alt="WA Fr33d0m logo" onerror="this.style.display='none'">
+    <img class="logo" src="assets/WA-Fr33d0m-Logo.png" alt="WA Fr33d0m logo">
     <h1>WA Fr33d0m</h1>
-    <p>Official Sileo repository</p>
+    <p class="tagline">Freedom for WhatsApp on supported legacy iOS devices.</p>
 
-    <a class="button" href="sileo://source/https://fr33d0mdev.github.io/WA-Fr33d0m/">Add to Sileo</a>
-    <p class="small">Tap the button to add the official repository to Sileo.</p>
-    <p class="small">Or copy this repository URL into your package manager:</p>
-    <p class="url">https://fr33d0mdev.github.io/WA-Fr33d0m/</p>
-    <p class="small">Rootless · Dopamine · arm64/arm64e</p>
-    <p class="small">Packages are distributed with signed APT metadata. Only install packages compatible with your device and jailbreak.</p>
-    <p class="small"><a href="https://github.com/Fr33d0mDev/WA-Fr33d0m">GitHub project</a></p>
+    <section class="panel">
+      <h2>Official Sileo repository</h2>
+      <p>Add the repository directly to Sileo from your jailbroken iPhone.</p>
+      <p style="text-align:center">
+        <a class="button" href="sileo://source/https://fr33d0mdev.github.io/WA-Fr33d0m/">Add to Sileo</a>
+      </p>
+      <p class="muted">Or copy this address into your package manager:</p>
+      <code class="url">https://fr33d0mdev.github.io/WA-Fr33d0m/</code>
+      <p class="muted">Signed APT metadata · Dopamine rootless · arm64/arm64e</p>
+    </section>
+
+    <section class="panel">
+      <h2>WA Fr33d0m 1.0.0</h2>
+      <p>Compatibility support for WhatsApp Messenger and WhatsApp Business on supported legacy iOS environments.</p>
+      <p><a href="https://github.com/Fr33d0mDev/WA-Fr33d0m/releases/tag/v1.0.0">View release and package details</a></p>
+      <p class="muted">For installation help or bug reports, visit the <a href="https://github.com/Fr33d0mDev/WA-Fr33d0m">GitHub project</a>.</p>
+    </section>
+
+    <footer>WA Fr33d0m · Maintained by Fr33d0m</footer>
   </main>
 </body>
 </html>
