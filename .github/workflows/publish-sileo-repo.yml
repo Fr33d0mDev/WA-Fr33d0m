@@ -40,6 +40,7 @@ jobs:
           mkdir -p repo/pool repo/assets repo/bootstrap
           cp index.html repo/index.html
           cp assets/WA-Fr33d0m-Logo.png repo/assets/WA-Fr33d0m-Logo.png
+          cp assets/WA-Fr33d0m-Logo.png repo/CydiaIcon.png
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir repo/pool
           count="$(find repo/pool -maxdepth 1 -type f -name '*.deb' | wc -l)"
           test "$count" -eq 1 || { echo "Expected exactly one Debian package, found $count"; exit 1; }
@@ -59,6 +60,9 @@ jobs:
 
           cd repo
           dpkg-scanpackages --multiversion --arch iphoneos-arm64 pool /dev/null > Packages
+          # Sileo reads package artwork from the Icon field in each Packages stanza.
+          awk '/^Package: / { print; print "Icon: https://fr33d0mdev.github.io/wa-fr33d0m/assets/WA-Fr33d0m-Logo.png"; next } { print }' Packages > Packages.with-icons
+          mv Packages.with-icons Packages
           gzip -9c Packages > Packages.gz
 
           # Flat APT repository: metadata and package index live at the source URL.
