@@ -12,11 +12,14 @@
     main { width: min(100%, 680px); padding: 34px; border: 1px solid #49634f; border-radius: 22px; background: #111b15eF; box-shadow: 0 24px 80px #0008; text-align: center; }
     img { width: min(190px, 55%); height: auto; margin: 0 auto 16px; }
     h1 { margin: 8px 0; font-size: clamp(2rem, 7vw, 3rem); letter-spacing: -.04em; }
+    h2 { margin: 28px 0 8px; font-size: 1.2rem; }
     p { color: var(--muted); }
     .button { display: inline-block; margin: 18px 0 8px; padding: 13px 24px; border-radius: 999px; background: var(--green); color: white; text-decoration: none; font-weight: 750; }
+    .secondary { display: inline-block; margin: 10px 0; padding: 11px 20px; border: 1px solid #64836d; border-radius: 999px; color: #d7e8da; text-decoration: none; font-weight: 650; }
     .url { overflow-wrap: anywhere; padding: 13px; border: 1px solid #405448; border-radius: 10px; background: #0a100c; color: #d7e8da; }
     .small { font-size: .9rem; }
     a { color: #8cdda5; }
+    code { overflow-wrap: anywhere; color: #d7e8da; }
   </style>
 </head>
 <body>
@@ -24,6 +27,15 @@
     <img src="assets/WA-Fr33d0m-Logo.png" alt="WA Fr33d0m logo" onerror="this.style.display='none'">
     <h1>WA Fr33d0m</h1>
     <p>Official Sileo repository</p>
+
+    <h2>One-time signing-key setup</h2>
+    <p class="small">Install the archive keyring package first so APT/Sileo can verify this repository's signed metadata.</p>
+    <a class="secondary" href="bootstrap/com.fr33d0m.wafreedom-keyring_1.0.0_iphoneos-arm64.deb">Download archive keyring (.deb)</a>
+    <p class="small">Install the downloaded package on a compatible rootless Dopamine device using a local Debian-package installer. Then add or refresh this source in Sileo.</p>
+    <p class="small">Signing-key fingerprint:</p>
+    <p class="url"><code>3998 B0D3 6E63 A66B F30D EE50 B9C5 6E94 E395 6820</code></p>
+
+    <h2>Add the repository</h2>
     <a class="button" href="sileo://source/https://fr33d0mdev.github.io/WA-Fr33d0m/">Add to Sileo</a>
     <p class="small">Or copy this repository URL into your package manager:</p>
     <p class="url">https://fr33d0mdev.github.io/WA-Fr33d0m/</p>
