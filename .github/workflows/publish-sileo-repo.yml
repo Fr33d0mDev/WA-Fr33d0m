@@ -37,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.event.release.tag_name || inputs.release_tag }}"
-          mkdir -p repo/pool repo/assets
+          mkdir -p repo/pool repo/assets repo/bootstrap
           cp index.html repo/index.html
           cp assets/WA-Fr33d0m-Logo.png repo/assets/WA-Fr33d0m-Logo.png
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir repo/pool
@@ -45,7 +45,7 @@ jobs:
           test "$count" -eq 1 || { echo "Expected exactly one Debian package, found $count"; exit 1; }
           dpkg-deb -f repo/pool/*.deb Package Version Architecture
 
-      - name: Generate APT indexes and signed metadata
+      - name: Generate APT indexes, signed metadata, and keyring bootstrap package
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
         run: |
@@ -79,6 +79,24 @@ jobs:
           gpg --batch --yes --local-user "$KEY_ID" --armor --detach-sign --output Release.gpg Release
           gpg --batch --export "$KEY_ID" > wa-fr33d0m-archive-keyring.gpg
           gpg --batch --armor --export "$KEY_ID" > wa-fr33d0m-archive-key.asc
+
+          # Build a standalone bootstrap .deb. It installs only the public
+          # archive key into the rootless APT trusted-key directory.
+          KEYRING_DIR="$RUNNER_TEMP/wa-fr33d0m-keyring"
+          mkdir -p "$KEYRING_DIR/DEBIAN" "$KEYRING_DIR/var/jb/etc/apt/trusted.gpg.d"
+          cp wa-fr33d0m-archive-keyring.gpg "$KEYRING_DIR/var/jb/etc/apt/trusted.gpg.d/wa-fr33d0m-archive.gpg"
+          cat > "$KEYRING_DIR/DEBIAN/control" <<'CONTROL'
+          Package: com.fr33d0m.wafreedom-keyring
+          Name: WA Fr33d0m Archive Keyring
+          Version: 1.0.0
+          Architecture: iphoneos-arm64
+          Maintainer: Fr33d0m
+          Section: System
+          Description: Public signing key for the official WA Fr33d0m APT repository.
+          CONTROL
+          dpkg-deb --build --root-owner-group "$KEYRING_DIR" bootstrap/com.fr33d0m.wafreedom-keyring_1.0.0_iphoneos-arm64.deb
+          sha256sum bootstrap/com.fr33d0m.wafreedom-keyring_1.0.0_iphoneos-arm64.deb > bootstrap/SHA256SUMS
+
           touch .nojekyll
 
       - name: Configure GitHub Pages
