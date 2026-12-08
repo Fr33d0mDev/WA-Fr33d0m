@@ -45,7 +45,7 @@ jobs:
           test "$count" -eq 1 || { echo "Expected exactly one Debian package, found $count"; exit 1; }
           dpkg-deb -f repo/pool/*.deb Package Version Architecture
 
-      - name: Generate APT indexes, signed metadata, and keyring bootstrap package
+      - name: Generate standard APT indexes, signed metadata, and optional keyring bootstrap
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
         run: |
@@ -58,30 +58,35 @@ jobs:
           test -n "$KEY_ID" || { echo "No private signing key was imported"; exit 1; }
 
           cd repo
-          dpkg-scanpackages --multiversion --arch iphoneos-arm64 pool /dev/null > Packages
-          gzip -9c Packages > Packages.gz
+          INDEX_DIR="dists/stable/main/binary-iphoneos-arm64"
+          mkdir -p "$INDEX_DIR"
+          dpkg-scanpackages --multiversion --arch iphoneos-arm64 pool /dev/null > "$INDEX_DIR/Packages"
+          gzip -9c "$INDEX_DIR/Packages" > "$INDEX_DIR/Packages.gz"
 
-          rm -f Release Release.gpg InRelease
-          apt-ftparchive release . > "$RUNNER_TEMP/release-checksums"
+          (
+            cd dists/stable
+            apt-ftparchive release . > "$RUNNER_TEMP/release-checksums"
+          )
           {
             cat <<'EOF'
           Origin: Fr33d0m
           Label: WA Fr33d0m
-          Suite: ./
-          Codename: ./
+          Suite: stable
+          Codename: stable
           Architectures: iphoneos-arm64
+          Components: main
           Description: Official signed APT repository for WA Fr33d0m
           EOF
             cat "$RUNNER_TEMP/release-checksums"
-          } > Release
+          } > dists/stable/Release
 
-          gpg --batch --yes --local-user "$KEY_ID" --clearsign --output InRelease Release
-          gpg --batch --yes --local-user "$KEY_ID" --armor --detach-sign --output Release.gpg Release
+          gpg --batch --yes --local-user "$KEY_ID" --clearsign --output dists/stable/InRelease dists/stable/Release
+          gpg --batch --yes --local-user "$KEY_ID" --armor --detach-sign --output dists/stable/Release.gpg dists/stable/Release
           gpg --batch --export "$KEY_ID" > wa-fr33d0m-archive-keyring.gpg
           gpg --batch --armor --export "$KEY_ID" > wa-fr33d0m-archive-key.asc
 
-          # Build a standalone bootstrap .deb. It installs only the public
-          # archive key into the rootless APT trusted-key directory.
+          # Keep the one-time bootstrap available as an optional fallback
+          # while the normal Add to Sileo flow is tested on a real device.
           KEYRING_DIR="$RUNNER_TEMP/wa-fr33d0m-keyring"
           mkdir -p "$KEYRING_DIR/DEBIAN" "$KEYRING_DIR/var/jb/etc/apt/trusted.gpg.d"
           cp wa-fr33d0m-archive-keyring.gpg "$KEYRING_DIR/var/jb/etc/apt/trusted.gpg.d/wa-fr33d0m-archive.gpg"
