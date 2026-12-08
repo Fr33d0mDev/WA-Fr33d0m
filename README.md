@@ -1,47 +1,64 @@
 # WA Fr33d0m
 
-![WA Fr33d0m](assets/WA-Fr33d0m-README-Banner.png)
+<p align="center">
+  <img src="assets/WA-Fr33d0m-README-Banner.png" alt="WA Fr33d0m" width="100%">
+</p>
 
-**Package:** `com.fr33d0m.wafreedom`  
-**Version:** `1.0.0`  
-**Platform:** Dopamine rootless jailbreak · arm64/arm64e  
-**Targets:** WhatsApp Messenger and WhatsApp Business
+<p align="center">
+  <strong>Freedom for WhatsApp on legacy iOS devices.</strong><br>
+  Rootless jailbreak tweak for WhatsApp Messenger and WhatsApp Business.
+</p>
 
-Released in celebration of the second anniversary of Syria’s liberation on 8 December 2024, **Fr33d0m** brings the spirit of freedom to WhatsApp and WhatsApp Business by overcoming Meta’s restrictions affecting devices running iOS 15.5 and earlier, effective 30 November.
+## Overview
 
-Designed to coexist with other WhatsApp tweaks, such as Watusi, Fr33d0m aims to let users keep their jailbreak, retain their favourite tweaks, and continue using WhatsApp without sacrificing one for the other.
+WA Fr33d0m is a rootless jailbreak tweak designed to address compatibility and expiry-related restrictions affecting WhatsApp on supported legacy iOS versions. It is built for Dopamine and is intended to coexist with other WhatsApp tweaks.
 
-## Included
+## Compatibility
 
-- Device-aware reported iOS/build compatibility profiles.
-- WhatsApp expiry and unsupported-platform warning handling.
-- Suppression of iOS update warning surfaces.
-- Rootless Debian package for Sileo/Zebra.
+- **Jailbreak:** Dopamine (rootless)
+- **Architecture:** arm64 / arm64e
+- **Targets:** WhatsApp Messenger and WhatsApp Business
+- **Package ID:** `com.fr33d0m.wafreedom`
+- **Current release:** [1.0.0](https://github.com/Fr33d0mDev/WA-Fr33d0m/releases/tag/v1.0.0)
 
-## Sileo repository
+Compatibility can depend on the installed WhatsApp version and device environment. Back up your device and review release notes before installing or updating.
 
-Add the official repository directly in Sileo:
+## Installation
+
+1. Open the [official repository homepage](https://fr33d0mdev.github.io/WA-Fr33d0m/) on your jailbroken iPhone.
+2. Tap **Add to Sileo**.
+3. Refresh Sources in Sileo.
+4. Find **WA Fr33d0m** and install the package.
+
+Repository URL:
 
 `https://fr33d0mdev.github.io/WA-Fr33d0m/`
 
-Or visit the [official repository homepage](https://fr33d0mdev.github.io/WA-Fr33d0m/) and tap **Add to Sileo**.
+The repository uses signed APT metadata. Do not disable package-signature verification or bypass trust warnings. If Sileo reports a repository or signing-key error, stop and contact the maintainer with the exact error.
 
-The repository publishes signed APT metadata. The public archive signing key is available at [wa-fr33d0m-archive-key.asc](https://fr33d0mdev.github.io/WA-Fr33d0m/wa-fr33d0m-archive-key.asc). If your package manager reports that the signing key is not trusted, do not bypass signature verification; consult the repository homepage or contact the maintainer for the verified key-installation procedure.
+## Features
 
-## Testing
+- Device-aware reported iOS/build compatibility profiles.
+- Handling of WhatsApp expiry and unsupported-platform warning surfaces.
+- Suppression of selected iOS update warning surfaces.
+- Rootless Debian package for Sileo-compatible package managers.
 
-WA Fr33d0m has been tested on an iPhone 12 Pro Max running iOS 15.3.1.
+## Support and contributions
 
-## Support
+- Report bugs through [GitHub Issues](https://github.com/Fr33d0mDev/WA-Fr33d0m/issues).
+- Use [GitHub Discussions](https://github.com/Fr33d0mDev/WA-Fr33d0m/discussions) for questions and community discussion, if enabled.
+- Include your device model, iOS version, jailbreak version, WhatsApp version, and steps to reproduce when reporting a problem. Never post personal data, private keys, or device-specific secrets.
 
-For bug reports and support, users can contact the developer through GitHub Issues or GitHub Discussions.
+## Building from source
 
-## Build
-
-Requires Theos and an iOS SDK:
+Builds require [Theos](https://theos.dev/) and a suitable iOS SDK.
 
 ```sh
 make clean package FINALPACKAGE=1
 ```
 
-The package is written to `packages/`.
+The generated Debian package is placed in `packages/`.
+
+## License
+
+See [LICENSE](LICENSE) for the applicable license terms.
