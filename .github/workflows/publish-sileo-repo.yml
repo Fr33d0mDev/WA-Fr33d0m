@@ -69,7 +69,8 @@ jobs:
           Origin: Fr33d0m
           Label: WA Fr33d0m
           Suite: stable
-          Codename: stable
+          Codename: ios
+          Components: main
           Architectures: iphoneos-arm64
           Description: Official signed APT repository for WA Fr33d0m
           EOF
