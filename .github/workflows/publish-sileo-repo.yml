@@ -62,17 +62,7 @@ jobs:
           gzip -9c Packages > Packages.gz
 
           # Flat APT repository: metadata and package index live at the source URL.
-          {
-            cat <<'EOF'
-          Origin: Fr33d0m
-          Label: WA Fr33d0m
-          Suite: stable
-          Codename: stable
-          Architectures: iphoneos-arm64
-          Description: Official signed APT repository for WA Fr33d0m
-          EOF
-            apt-ftparchive release . 
-          } > "$RUNNER_TEMP/release-checksums"
+          apt-ftparchive release . > "$RUNNER_TEMP/release-checksums"
 
           {
             cat <<'EOF'
