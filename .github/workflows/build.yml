@@ -1,3 +1,4 @@
+
 name: Build WA Fr33d0m
 
 on:
@@ -9,11 +10,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -34,3 +36,12 @@ jobs:
           name: WA-Fr33d0m-deb
           path: packages/*.deb
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: WA Fr33d0m ${{ github.ref_name }}
+          generate_release_notes: true
+          files: packages/*.deb
+          fail_on_unmatched_files: true
