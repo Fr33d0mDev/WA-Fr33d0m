@@ -18,19 +18,15 @@ Designed to coexist with other WhatsApp tweaks, such as Watusi, Fr33d0m aims to 
 - Suppression of iOS update warning surfaces.
 - Rootless Debian package for Sileo/Zebra.
 
-## Sileo repository setup
+## Sileo repository
 
-The official repository is:
+Add the official repository directly in Sileo:
 
 `https://fr33d0mdev.github.io/WA-Fr33d0m/`
 
-On a compatible rootless Dopamine device, install the [WA Fr33d0m Archive Keyring](https://fr33d0mdev.github.io/WA-Fr33d0m/bootstrap/com.fr33d0m.wafreedom-keyring_1.0.0_iphoneos-arm64.deb) package once using a local Debian-package installer. Then add or refresh the repository in Sileo.
+Or visit the [official repository homepage](https://fr33d0mdev.github.io/WA-Fr33d0m/) and tap **Add to Sileo**.
 
-The archive signing-key fingerprint is:
-
-`3998 B0D3 6E63 A66B F30D EE50 B9C5 6E94 E395 6820`
-
-Verify that fingerprint before trusting the keyring package. The keyring package installs the public key at `/var/jb/etc/apt/trusted.gpg.d/wa-fr33d0m-archive.gpg`; it does not contain the private signing key.
+The repository publishes signed APT metadata. The public archive signing key is available at [wa-fr33d0m-archive-key.asc](https://fr33d0mdev.github.io/WA-Fr33d0m/wa-fr33d0m-archive-key.asc). If your package manager reports that the signing key is not trusted, do not bypass signature verification; consult the repository homepage or contact the maintainer for the verified key-installation procedure.
 
 ## Testing
 
