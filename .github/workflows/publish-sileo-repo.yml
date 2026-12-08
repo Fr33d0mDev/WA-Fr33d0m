@@ -40,7 +40,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.event.release.tag_name || inputs.release_tag }}"
-          mkdir -p repo/pool
+          mkdir -p repo/pool repo/assets
+          cp assets/WA-Fr33d0m-Logo.png repo/assets/WA-Fr33d0m-Logo.png
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir repo/pool
           count="$(find repo/pool -maxdepth 1 -type f -name '*.deb' | wc -l)"
           test "$count" -eq 1 || { echo "Expected exactly one Debian package, found $count"; exit 1; }
